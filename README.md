@@ -1,6 +1,6 @@
 # Forerunner Ecumene: Rates and Council
 
-An additive Stellaris 4.4.6 submod for **Halo: Forerunner Ships & Portraits** (Steam Workshop ID `2268843111`). The dependency is required and must load before this mod.
+An additive Stellaris 4.5.2 submod for **Halo: Forerunner Ships & Portraits** (Steam Workshop ID `2268843111`). The dependency is required and must load before this mod.
 
 ## Install
 
@@ -16,6 +16,20 @@ Place the `mod` directory beside the relevant `.mod` launcher descriptor, enable
 - Reworks `forerunner_rates` into Rate Primacy—an empire-scale institutional emphasis separate from individual identity.
 - Preserves and re-credentials the dependency's Builder, Miner and Juridical council positions; adds Lifeworker, Engineer and Warrior-Servant offices.
 - Expands the Forerunner leader-name pool with more than 150 canonical and original lore-compatible names across several naming patterns.
+- Restores the original `forerunner` or `promethean_warrior` appearance of the main/founder species after Synthetic Ascension, preserving its synthetic mechanics.
+
+## Synthetic Ascension portraits
+
+Version 0.2.1 remembers the organic main/founder species' original portrait in country flags. After vanilla Synthetic Ascension, it changes only the portrait of the robotic main/founder species. The robotic species class, synthetic traits, rights, assimilation settings, traditions, and ascension benefits remain intact. Owned leaders of the affected species also regain the portrait through a separate cosmetic effect that preserves their names and traits.
+
+The hooks run at game start, ascension-perk selection, species-modification completion, and the monthly country pulse. The monthly fallback catches the different ascension-completion paths and later robot-template changes without overriding vanilla events; restoration can take up to one in-game month. Native Created, Sentinel, and Promethean machines are not identified as organic Forerunners, and an Ecumene civic alone does not opt an empire in.
+
+Existing saves are supported if the portrait was recorded before conversion, or if an original organic founder still exists. If an already ascended save has erased that history, the mod cannot reliably infer its old portrait. With the intended empire selected, use one explicit console migration:
+
+- `event forerunner_synthetic_portraits.10` for the standard Forerunner portrait.
+- `event forerunner_synthetic_portraits.11` for the organic Promethean Warrior portrait.
+
+These migration events only operate on synthetically ascended empires with a robotic main species. They are never called automatically.
 
 ## Intentional dependency overrides
 
@@ -30,3 +44,9 @@ Place the `mod` directory beside the relevant `.mod` launcher descriptor, enable
 Rate traits use the normal initial-leader-trait system. Rare and Dangerous technology draw modifiers provide a clean category-based Theoretical hook and also improve the set presented to research automation. Stellaris exposes no narrow global hook for changing automated choice scoring after options are drawn; this mod therefore does not overwrite every vanilla technology merely to force that choice.
 
 The custom authority uses the native oligarchic election type, oligarchic election tag, oligarchic ruler council position, factions, and emergency elections. Some vanilla scripts still test the exact `auth_oligarchic` ID. Making every such script recognize a custom authority would require broad vanilla overrides, so the submod provides a public compatibility trigger instead.
+
+## Validation
+
+Run `python3 scripts/validate_mod.py` for script structure, localization coverage, dual-Rate constraints, portrait-only mutation guards, on-action references, and descriptor checks. The 4.5.2 compatibility declaration is based on source review; a Stellaris 4.5.2 runtime smoke test with the dependency remains required. See `IMPLEMENTATION_REPORT.md` for the test cases.
+
+This release also corrects unsupported bonus modifier IDs in the existing Rates, council offices, agendas, and Primacy policies. If an engine modifier dump is available, pass `--modifiers-log /path/to/game_modifiers.log` to validate exact modifier IDs as well.

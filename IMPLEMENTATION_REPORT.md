@@ -64,4 +64,57 @@ English localization explicitly covers the authority, government, ruler title, e
 - Every custom trait, policy option, agenda, authority, government, and councilor has an English localization key.
 - No `requires_governments` member is present on Rate traits; that member caused the earlier trait-reader crash.
 
-An in-game 4.4.6 smoke test is still required for final engine/UI confirmation because no local Stellaris installation is available in this workspace.
+An in-game 4.5.2 smoke test is still required for final engine/UI confirmation because no local Stellaris installation is available in this workspace.
+
+## 0.2.1: Stellaris 4.5.2 and Synthetic Ascension appearance
+
+Both descriptors now target 4.5.2; the internal release version is 0.2.1. This pass preserves the working authority, Rate identities, dual-Rate rules, agenda/policy structure, namelists, and localization. Existing bonuses receive only the modifier-ID corrections described below. The portrait system adds three uniquely named files under `common/on_actions`, `common/scripted_effects`, and `events`; no additional vanilla or dependency overrides are introduced.
+
+The dependency's organic portrait set contains `forerunner` and `promethean_warrior`. Machine portraits `created`, `sentinels`, and `promethean` are distinct and are not captured. Identification uses an organic main/founder species' actual portrait, rather than a civic, authority, shipset, or trait that might be lost during ascension.
+
+Country flags preserve the selected appearance independently of the species conversion. The restore effect requires vanilla's `synthetic_empire` country flag and checks `is_robotic = yes` separately on the current main and founder species. It writes only `portrait` and `can_change_leader = no` through `change_species_characteristics`; it neither recreates species nor changes class/archetype, traits, rights, citizenship, assimilation, ascension flags, or traditions. Existing leaders' appearance is updated separately with `change_leader_portrait`, avoiding the name reroll associated with `can_change_leader = yes`. The species event target is local to the event chain, so multiple Forerunner countries do not share a global portrait cache.
+
+`on_game_start_country` and `on_ascension_perk_picked` capture before conversion. `on_modification_complete` handles subsequent template changes. `on_monthly_pulse_country` provides an idempotent fallback for ascension's different completion paths and existing-save capture. No vanilla ascension event or special project is replaced. The fallback has a maximum nominal delay of one in-game month. Repeated checks skip mutation when the portrait is already correct; they never scan all galactic pops or species.
+
+An old save can recover automatically from a retained organic founder. Where the original species has been erased and no country cache exists, automatic identification is deliberately unavailable. Explicit console events `.10` and `.11`, documented in the README, repair the active ascended empire using the player-selected portrait. They are not referenced by any on-action.
+
+### Source review and static checks
+
+- Reviewed the official [4.5.2 release notes](https://store.steampowered.com/news/posts/?appids=281990), including modding changes. No listed removal affects these portrait effects or country hooks. `envoys_add` is present in the available engine modifier dump; the existing Speaker modifier ID is retained.
+- Verified the portrait-only effect members, robotic/portrait triggers, species/main/founder scopes, and leader portrait effect against the engine-generated [4.5.1 effect](https://github.com/OldEnt/stellaris-triggers-modifiers-effects-list/blob/1cd4e3dcd386815403a813371a08e23d74e91429/4.5.1_game_effects.log), [trigger](https://github.com/OldEnt/stellaris-triggers-modifiers-effects-list/blob/1cd4e3dcd386815403a813371a08e23d74e91429/4.5.1_game_triggers.log), and [scope](https://github.com/OldEnt/stellaris-triggers-modifiers-effects-list/blob/1cd4e3dcd386815403a813371a08e23d74e91429/4.5.1_game_scopes.log) dumps. A 4.5.2 dump was not available in that reference repository at review time; this is source review, not engine execution.
+- Added `scripts/validate_mod.py`. It checks script brace/string structure, the existing localization conventions, the eleven-Rate opposition graph and preserved Builder/Lifeworker and Miner/Lifeworker pairings, hook/event references, descriptor versions, and an allowlist preventing mechanical changes in the new portrait effects. Existing species-trait labels continue to come from the required dependency.
+- New events are hidden and require no new UI/localization keys or assets.
+
+### Existing bonus corrections
+
+An exact-ID comparison against the [4.5.1 engine modifier dump](https://github.com/OldEnt/stellaris-triggers-modifiers-effects-list/blob/1cd4e3dcd386815403a813371a08e23d74e91429/4.5.1_game_modifiers.log) identified unsupported IDs in the existing implementation. These are corrected in place, preserving their numeric amounts and Rate associations:
+
+| Existing unsupported ID | Supported replacement |
+| --- | --- |
+| `category_engineering_research_speed_mult` | `country_engineering_tech_research_speed` |
+| `defense_armies_health` | `army_defense_health_mult` |
+| `megastructure_build_cost_mult` | `megastructures_cost_mult` |
+| `planet_building_build_cost_mult` | `planet_buildings_cost_mult` |
+| `pop_growth_speed` | `logistic_growth_mult` |
+| `terraforming_speed_mult` | `terraform_speed_mult` |
+| `ships_alloys_cost_mult` | `starbase_shipyard_build_alloys_cost_mult` |
+| `starbase_damage_mult` | `shipclass_starbase_damage_mult` |
+
+The unsupported generic `planet_district_build_speed_mult` entries are removed. The existing planetary construction-speed modifier and district cost reductions remain; no hardcoded list of district definitions or broad district override is introduced. Lifeworker population development now uses the current logistic-growth modifier, and Engineer ship discounts apply to shipyard alloy construction costs.
+
+`python3 scripts/validate_mod.py --modifiers-log /path/to/game_modifiers.log` additionally validates exact modifier IDs against a supplied engine dump. All 78 unique modifier IDs used by this version resolved in the reviewed 4.5.1 dump. Full 4.5.2 engine behavior and modifier scope application still require the runtime checks below.
+
+### Required 4.5.2 runtime smoke tests
+
+| Case | Expected result |
+| --- | --- |
+| Standard organic Forerunner completes Synthetic Ascension | Main/founder robotic species regains `forerunner` within one month; synthetic mechanics remain intact. |
+| Organic Promethean Warrior completes Synthetic Ascension | Restores `promethean_warrior`, including affected owned leaders; existing names and Rate traits survive. |
+| Ascended founder receives another robot-template modification | Portrait returns after the completion hook or monthly fallback; chosen synthetic traits remain. |
+| Save/reload before and after ascension | Country cache persists; repeated checks do not regenerate species or rename leaders. |
+| Two Forerunner empires use different organic portraits | Each restores its own appearance. |
+| Human Ecumene, native Created/Sentinel/Promethean machines, or cybernetic Forerunners | No automatic synthetic portrait repair is applied. |
+| Previously ascended save retains an organic founder | Original appearance is recovered automatically. |
+| Previously ascended save lost all organic history | No portrait is guessed; the chosen console migration repairs only the active empire. |
+
+For ascension and template cases, compare species class, all species and leader traits, citizenship/rights, assimilation, traditions, resource consumption/assembly, leader names, and authority before and after repair. Include both available vanilla Synthetic Ascension routes/DLC configurations and the user's UI Overhaul Dynamic load order. Static checks cannot verify portrait rendering or engine lifecycle timing.

@@ -1,0 +1,49 @@
+namespace = forerunner_synthetic_portraits
+
+# Silent and idempotent. Exact portrait identification is intentional: neither
+# the Ecumene civic nor Forerunner shipsets establish a founder's species identity.
+country_event = {
+	id = forerunner_synthetic_portraits.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		is_country_type = default
+		OR = {
+			has_country_flag = forerunner_synthetic_portrait_cached
+			species = { is_robotic = no OR = { species_portrait = forerunner species_portrait = promethean_warrior } }
+			founder_species = { is_robotic = no OR = { species_portrait = forerunner species_portrait = promethean_warrior } }
+		}
+	}
+	immediate = {
+		forerunner_remember_organic_portrait = yes
+		forerunner_restore_synthetic_portraits = yes
+	}
+}
+
+# Explicit console migration for an already ascended save whose organic species
+# was completely erased before this version could remember its portrait.
+# These events are never dispatched by on_actions and cannot affect other empires.
+country_event = {
+	id = forerunner_synthetic_portraits.10
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_country_flag = synthetic_empire species = { is_robotic = yes } }
+	immediate = {
+		remove_country_flag = forerunner_synthetic_portrait_promethean_warrior
+		set_country_flag = forerunner_synthetic_portrait_forerunner
+		set_country_flag = forerunner_synthetic_portrait_cached
+		forerunner_restore_synthetic_portraits = yes
+	}
+}
+country_event = {
+	id = forerunner_synthetic_portraits.11
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_country_flag = synthetic_empire species = { is_robotic = yes } }
+	immediate = {
+		remove_country_flag = forerunner_synthetic_portrait_forerunner
+		set_country_flag = forerunner_synthetic_portrait_promethean_warrior
+		set_country_flag = forerunner_synthetic_portrait_cached
+		forerunner_restore_synthetic_portraits = yes
+	}
+}

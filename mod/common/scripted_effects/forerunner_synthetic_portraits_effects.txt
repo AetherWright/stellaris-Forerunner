@@ -1,0 +1,69 @@
+# Country scope, ROOT must be the country. Remember the actual organic portrait,
+# not a civic/authority: human Ecumenes and native Created empires are not targets.
+forerunner_remember_organic_portrait = {
+	if = {
+		limit = { NOT = { has_country_flag = forerunner_synthetic_portrait_cached } }
+		if = {
+			limit = { species = { is_robotic = no species_portrait = forerunner } }
+			set_country_flag = forerunner_synthetic_portrait_forerunner
+			set_country_flag = forerunner_synthetic_portrait_cached
+		}
+		else_if = {
+			limit = { species = { is_robotic = no species_portrait = promethean_warrior } }
+			set_country_flag = forerunner_synthetic_portrait_promethean_warrior
+			set_country_flag = forerunner_synthetic_portrait_cached
+		}
+		# A retained organic founder can recover the appearance in an older save.
+		else_if = {
+			limit = { founder_species = { is_robotic = no species_portrait = forerunner } }
+			set_country_flag = forerunner_synthetic_portrait_forerunner
+			set_country_flag = forerunner_synthetic_portrait_cached
+		}
+		else_if = {
+			limit = { founder_species = { is_robotic = no species_portrait = promethean_warrior } }
+			set_country_flag = forerunner_synthetic_portrait_promethean_warrior
+			set_country_flag = forerunner_synthetic_portrait_cached
+		}
+	}
+}
+
+# Species scope, ROOT is the ascended country. Cosmetic changes only.
+# can_change_leader = yes also rerolls leader names; use the separate portrait
+# effect instead so existing Forerunner names and all leader mechanics survive.
+forerunner_apply_synthetic_portrait = {
+	if = {
+		limit = {
+			is_robotic = yes
+			NOT = { species_portrait = $PORTRAIT$ }
+		}
+		change_species_characteristics = {
+			portrait = "$PORTRAIT$"
+			can_change_leader = no
+		}
+		save_event_target_as = forerunner_synthetic_portrait_species
+		root = {
+			every_owned_leader = {
+				limit = { species = { is_same_species = event_target:forerunner_synthetic_portrait_species } }
+				change_leader_portrait = "$PORTRAIT$"
+			}
+		}
+	}
+}
+
+# Country scope. Never replace/create species, change archetype, or touch traits,
+# rights, citizenship, assimilation, ascension traditions, or synthetic flags.
+forerunner_restore_synthetic_portraits = {
+	if = {
+		limit = { has_country_flag = synthetic_empire has_country_flag = forerunner_synthetic_portrait_cached }
+		if = {
+			limit = { has_country_flag = forerunner_synthetic_portrait_promethean_warrior }
+			species = { forerunner_apply_synthetic_portrait = { PORTRAIT = promethean_warrior } }
+			founder_species = { forerunner_apply_synthetic_portrait = { PORTRAIT = promethean_warrior } }
+		}
+		else_if = {
+			limit = { has_country_flag = forerunner_synthetic_portrait_forerunner }
+			species = { forerunner_apply_synthetic_portrait = { PORTRAIT = forerunner } }
+			founder_species = { forerunner_apply_synthetic_portrait = { PORTRAIT = forerunner } }
+		}
+	}
+}

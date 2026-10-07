@@ -1,0 +1,16 @@
+# Additive hooks: do not replace the dependency's or vanilla's on-action files.
+# Each hook below runs in country scope.
+on_game_start_country = {
+	events = { forerunner_synthetic_portraits.1 }
+}
+on_ascension_perk_picked = {
+	events = { forerunner_synthetic_portraits.1 }
+}
+on_modification_complete = {
+	events = { forerunner_synthetic_portraits.1 }
+}
+# Also captures organic founders in existing saves and repairs later robot templates.
+# Ascension completion has several vanilla paths; this avoids overriding any of them.
+on_monthly_pulse_country = {
+	events = { forerunner_synthetic_portraits.1 }
+}
