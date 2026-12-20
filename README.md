@@ -1,6 +1,6 @@
 # Forerunner Ecumene: Rates and Council
 
-An additive Stellaris 4.5.2 submod for **Halo: Forerunner Ships & Portraits** (Steam Workshop ID `2268843111`). The dependency is required and must load before this mod.
+An additive Stellaris 4.5.2 submod for **Halo: Forerunner Ships & Portraits** (Steam Workshop ID `2268843111`). The dependency is required and must load before this mod. (for now, mainly because I have not made or have commissioned any dedicated artwork, plus frankly its a good mod, and adds features we have yet to implement here.)
 
 ## Install
 
