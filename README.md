@@ -58,3 +58,11 @@ In accordance with Forerunner tradition, this project is developed through coope
 No Contender-class ancillas were harmed during development.
 
 The development team accepts no responsibility for incidents involving the Logic Plague.
+
+## A Note on Historical Documentation
+
+Unfortunately, surviving records of the Ecumene are frustratingly incomplete. Apparently, documenting the exact workings of Forerunner civilization was less important than documenting its spectacular collapse.
+
+Where established lore is insufficient, this project makes reasonable extrapolations consistent with existing material. These interpretations may be revised should additional records become available.
+
+Complaints regarding historical inaccuracies may be directed to the Librarian and our Team (Literally just me and a few Ancillae (AI agents, because WHY NOT?) at this time). Complaints regarding the lack of historical records may be directed to 343 Industries and the other Halo game developers.
