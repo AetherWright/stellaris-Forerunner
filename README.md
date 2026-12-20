@@ -50,3 +50,11 @@ The custom authority uses the native oligarchic election type, oligarchic electi
 Run `python3 scripts/validate_mod.py` for script structure, localization coverage, dual-Rate constraints, portrait-only mutation guards, on-action references, and descriptor checks. The 4.5.2 compatibility declaration is based on source review; a Stellaris 4.5.2 runtime smoke test with the dependency remains required. See `IMPLEMENTATION_REPORT.md` for the test cases.
 
 This release also corrects unsupported bonus modifier IDs in the existing Rates, council offices, agendas, and Primacy policies. If an engine modifier dump is available, pass `--modifiers-log /path/to/game_modifiers.log` to validate exact modifier IDs as well.
+
+## Development Philosophy
+
+In accordance with Forerunner tradition, this project is developed through cooperation between biological and artificial (Synthetic?) intelligences. All contributions remain subject to biological oversight.
+
+No Contender-class ancillas were harmed during development.
+
+The development team accepts no responsibility for incidents involving the Logic Plague.
